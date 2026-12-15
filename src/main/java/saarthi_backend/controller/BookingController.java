@@ -60,7 +60,7 @@ public class BookingController {
         booking.setConfirmationToken(UUID.randomUUID().toString());
         Booking savedBooking = bookingRepository.save(booking);
 
-        String baseUrl = "http://localhost:8081/api/bookings";
+      String baseUrl = "https://saarthi-backend-zcx0.onrender.com/api/bookings";
 
         try {
             emailService.sendBookingRequest(
