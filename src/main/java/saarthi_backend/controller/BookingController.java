@@ -1,4 +1,4 @@
-
+ 
 package saarthi_backend.controller;
 
 import java.util.Map;
@@ -43,9 +43,12 @@ public class BookingController {
         if (counsellorName == null || counsellorName.isBlank()
                 || date == null || date.isBlank()
                 || time == null || time.isBlank()) {
+
             return ResponseEntity.badRequest().body(
-                Map.of("message",
-                    "Counsellor, date and time are required.")
+                Map.of(
+                    "message",
+                    "Counsellor, date and time are required."
+                )
             );
         }
 
@@ -57,12 +60,17 @@ public class BookingController {
             "Pending"
         );
 
-        booking.setConfirmationToken(UUID.randomUUID().toString());
+        booking.setConfirmationToken(
+            UUID.randomUUID().toString()
+        );
+
         Booking savedBooking = bookingRepository.save(booking);
 
-      String baseUrl = "https://saarthi-backend-zcx0.onrender.com/api/bookings";
+        String baseUrl =
+            "https://saarthi-backend-zcx0.onrender.com/api/bookings";
 
         try {
+
             emailService.sendBookingRequest(
                 counsellorName.trim(),
                 "Saarthi Student",
@@ -70,35 +78,64 @@ public class BookingController {
                 date.trim(),
                 time.trim(),
                 "",
+
                 baseUrl + "/" + savedBooking.getId()
                     + "/respond?token="
                     + savedBooking.getConfirmationToken()
                     + "&decision=confirm",
+
                 baseUrl + "/" + savedBooking.getId()
                     + "/respond?token="
                     + savedBooking.getConfirmationToken()
                     + "&decision=reject"
             );
+
         } catch (Exception e) {
+
+            System.err.println(
+                "========== EMAIL SENDING ERROR =========="
+            );
+
+            System.err.println(
+                "Error message: " + e.getMessage()
+            );
+
             e.printStackTrace();
+
+            System.err.println(
+                "========================================="
+            );
+
             return ResponseEntity.status(
                 HttpStatus.INTERNAL_SERVER_ERROR
-            ).body(Map.of(
-                "message",
-                "Booking saved, but email could not be sent.",
-                "bookingId", savedBooking.getId()
-            ));
+            ).body(
+                Map.of(
+                    "message",
+                    "Booking saved, but email could not be sent.",
+                    "bookingId",
+                    savedBooking.getId()
+                )
+            );
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(
+        return ResponseEntity.status(
+            HttpStatus.CREATED
+        ).body(
             Map.of(
-                "message", "Booking request sent. Waiting for confirmation.",
-                "bookingId", savedBooking.getId(),
-                "counsellorName", savedBooking.getCounsellorName(),
-                "date", savedBooking.getDate(),
-                "time", savedBooking.getTime(),
-                "amount", savedBooking.getAmount(),
-                "status", savedBooking.getStatus()
+                "message",
+                "Booking request sent. Waiting for confirmation.",
+                "bookingId",
+                savedBooking.getId(),
+                "counsellorName",
+                savedBooking.getCounsellorName(),
+                "date",
+                savedBooking.getDate(),
+                "time",
+                savedBooking.getTime(),
+                "amount",
+                savedBooking.getAmount(),
+                "status",
+                savedBooking.getStatus()
             )
         );
     }
@@ -109,16 +146,23 @@ public class BookingController {
             @RequestParam String token,
             @RequestParam String decision) {
 
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking =
+            bookingRepository.findById(id).orElse(null);
 
         if (booking == null
                 || booking.getConfirmationToken() == null
                 || !booking.getConfirmationToken().equals(token)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("Invalid booking link.");
+
+            return ResponseEntity.status(
+                HttpStatus.NOT_FOUND
+            ).body(
+                "Invalid booking link."
+            );
         }
 
-        if (!"Pending".equalsIgnoreCase(booking.getStatus())) {
+        if (!"Pending".equalsIgnoreCase(
+                booking.getStatus())) {
+
             return ResponseEntity.ok(
                 "This booking has already been processed. Status: "
                     + booking.getStatus()
@@ -126,10 +170,15 @@ public class BookingController {
         }
 
         if ("confirm".equalsIgnoreCase(decision)) {
+
             booking.setStatus("Confirmed");
+
         } else if ("reject".equalsIgnoreCase(decision)) {
+
             booking.setStatus("Rejected");
+
         } else {
+
             return ResponseEntity.badRequest()
                 .body("Invalid decision.");
         }
@@ -143,21 +192,44 @@ public class BookingController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getBooking(@PathVariable Long id) {
+    public ResponseEntity<?> getBooking(
+            @PathVariable Long id) {
+
         return bookingRepository.findById(id)
-            .<ResponseEntity<?>>map(booking ->
-                ResponseEntity.ok(Map.of(
-                    "bookingId", booking.getId(),
-                    "counsellorName", booking.getCounsellorName(),
-                    "date", booking.getDate(),
-                    "time", booking.getTime(),
-                    "amount", booking.getAmount(),
-                    "status", booking.getStatus()
-                ))
+            .<ResponseEntity<?>>map(
+                booking ->
+                    ResponseEntity.ok(
+                        Map.of(
+                            "bookingId",
+                            booking.getId(),
+
+                            "counsellorName",
+                            booking.getCounsellorName(),
+
+                            "date",
+                            booking.getDate(),
+
+                            "time",
+                            booking.getTime(),
+
+                            "amount",
+                            booking.getAmount(),
+
+                            "status",
+                            booking.getStatus()
+                        )
+                    )
             )
-            .orElseGet(() ->
-                ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "Booking not found."))
+            .orElseGet(
+                () ->
+                    ResponseEntity.status(
+                        HttpStatus.NOT_FOUND
+                    ).body(
+                        Map.of(
+                            "message",
+                            "Booking not found."
+                        )
+                    )
             );
     }
 }
