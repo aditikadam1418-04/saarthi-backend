@@ -1,4 +1,3 @@
- 
 package saarthi_backend.controller;
 
 import java.util.Map;
@@ -36,13 +35,21 @@ public class BookingController {
     public ResponseEntity<?> createBooking(
             @RequestBody Map<String, String> data) {
 
+        System.out.println("========== BOOKING REQUEST RECEIVED ==========");
+
         String counsellorName = data.get("counsellorName");
         String date = data.get("date");
         String time = data.get("time");
 
+        System.out.println("Counsellor: " + counsellorName);
+        System.out.println("Date: " + date);
+        System.out.println("Time: " + time);
+
         if (counsellorName == null || counsellorName.isBlank()
                 || date == null || date.isBlank()
                 || time == null || time.isBlank()) {
+
+            System.out.println("ERROR: Missing booking details.");
 
             return ResponseEntity.badRequest().body(
                 Map.of(
@@ -51,6 +58,8 @@ public class BookingController {
                 )
             );
         }
+
+        System.out.println("Creating booking object...");
 
         Booking booking = new Booking(
             counsellorName.trim(),
@@ -64,12 +73,21 @@ public class BookingController {
             UUID.randomUUID().toString()
         );
 
+        System.out.println("Saving booking to database...");
+
         Booking savedBooking = bookingRepository.save(booking);
+
+        System.out.println(
+            "BOOKING SAVED SUCCESSFULLY. ID = "
+            + savedBooking.getId()
+        );
 
         String baseUrl =
             "https://saarthi-backend-zcx0.onrender.com/api/bookings";
 
         try {
+
+            System.out.println("Starting email sending...");
 
             emailService.sendBookingRequest(
                 counsellorName.trim(),
@@ -89,6 +107,8 @@ public class BookingController {
                     + savedBooking.getConfirmationToken()
                     + "&decision=reject"
             );
+
+            System.out.println("EMAIL SENT SUCCESSFULLY.");
 
         } catch (Exception e) {
 
@@ -117,6 +137,10 @@ public class BookingController {
                 )
             );
         }
+
+        System.out.println(
+            "========== BOOKING COMPLETED SUCCESSFULLY =========="
+        );
 
         return ResponseEntity.status(
             HttpStatus.CREATED
@@ -202,19 +226,14 @@ public class BookingController {
                         Map.of(
                             "bookingId",
                             booking.getId(),
-
                             "counsellorName",
                             booking.getCounsellorName(),
-
                             "date",
                             booking.getDate(),
-
                             "time",
                             booking.getTime(),
-
                             "amount",
                             booking.getAmount(),
-
                             "status",
                             booking.getStatus()
                         )
