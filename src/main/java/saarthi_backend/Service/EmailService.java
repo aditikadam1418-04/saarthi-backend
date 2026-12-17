@@ -53,7 +53,7 @@ public class EmailService {
 
         String json = "{"
                 + "\"from\":\"Saarthi <onboarding@resend.dev>\","
-                + "\"to\":[\"" + counsellorEmail + "\"],"
+                + "\"to\":[\"aditikadam1418@gmail.com\"],"
                 + "\"subject\":\"Saarthi - New Counselling Booking Request\","
                 + "\"text\":\"" + escapeJson(emailText) + "\""
                 + "}";
