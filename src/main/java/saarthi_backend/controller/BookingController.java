@@ -35,21 +35,13 @@ public class BookingController {
     public ResponseEntity<?> createBooking(
             @RequestBody Map<String, String> data) {
 
-        System.out.println("========== BOOKING REQUEST RECEIVED ==========");
-
         String counsellorName = data.get("counsellorName");
         String date = data.get("date");
         String time = data.get("time");
 
-        System.out.println("Counsellor: " + counsellorName);
-        System.out.println("Date: " + date);
-        System.out.println("Time: " + time);
-
         if (counsellorName == null || counsellorName.isBlank()
                 || date == null || date.isBlank()
                 || time == null || time.isBlank()) {
-
-            System.out.println("ERROR: Missing booking details.");
 
             return ResponseEntity.badRequest().body(
                 Map.of(
@@ -58,8 +50,6 @@ public class BookingController {
                 )
             );
         }
-
-        System.out.println("Creating booking object...");
 
         Booking booking = new Booking(
             counsellorName.trim(),
@@ -73,21 +63,14 @@ public class BookingController {
             UUID.randomUUID().toString()
         );
 
-        System.out.println("Saving booking to database...");
-
+        // SAVE BOOKING FIRST
         Booking savedBooking = bookingRepository.save(booking);
-
-        System.out.println(
-            "BOOKING SAVED SUCCESSFULLY. ID = "
-            + savedBooking.getId()
-        );
 
         String baseUrl =
             "https://saarthi-backend-zcx0.onrender.com/api/bookings";
 
+        // TRY EMAIL, BUT DON'T FAIL THE BOOKING IF EMAIL FAILS
         try {
-
-            System.out.println("Starting email sending...");
 
             emailService.sendBookingRequest(
                 counsellorName.trim(),
@@ -113,41 +96,21 @@ public class BookingController {
         } catch (Exception e) {
 
             System.err.println(
-                "========== EMAIL SENDING ERROR =========="
+                "EMAIL COULD NOT BE SENT, BUT BOOKING WAS SAVED."
             );
 
             System.err.println(
-                "Error message: " + e.getMessage()
-            );
-
-            e.printStackTrace();
-
-            System.err.println(
-                "========================================="
-            );
-
-            return ResponseEntity.status(
-                HttpStatus.INTERNAL_SERVER_ERROR
-            ).body(
-                Map.of(
-                    "message",
-                    "Booking saved, but email could not be sent.",
-                    "bookingId",
-                    savedBooking.getId()
-                )
+                "Email error: " + e.getMessage()
             );
         }
 
-        System.out.println(
-            "========== BOOKING COMPLETED SUCCESSFULLY =========="
-        );
-
+        // ALWAYS RETURN SUCCESS AFTER DATABASE SAVE
         return ResponseEntity.status(
             HttpStatus.CREATED
         ).body(
             Map.of(
                 "message",
-                "Booking request sent. Waiting for confirmation.",
+                "Booking saved successfully.",
                 "bookingId",
                 savedBooking.getId(),
                 "counsellorName",
@@ -179,9 +142,7 @@ public class BookingController {
 
             return ResponseEntity.status(
                 HttpStatus.NOT_FOUND
-            ).body(
-                "Invalid booking link."
-            );
+            ).body("Invalid booking link.");
         }
 
         if (!"Pending".equalsIgnoreCase(
