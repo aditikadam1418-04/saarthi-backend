@@ -45,6 +45,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of(
             "https://creative-lokum-3b38e4.netlify.app",
             "https://ed-project-peach.vercel.app",
+            "https://ed-project-1.vercel.app",
             "http://localhost:3000",
             "http://127.0.0.1:3000"
         ));
