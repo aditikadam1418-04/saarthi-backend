@@ -19,7 +19,10 @@ public class CorsConfig {
                 registry.addMapping("/**")
                         .allowedOrigins(
                                 "http://127.0.0.1:3000",
-                                "http://localhost:3000"
+                                "http://localhost:3000",
+                                "https://ed-project-1.vercel.app",
+                                "https://ed-project-peach.vercel.app",
+                                "https://creative-lokum-3b38e4.netlify.app"
                         )
                         .allowedMethods(
                                 "GET",
